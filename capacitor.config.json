@@ -1,0 +1,23 @@
+{
+  "appId": "com.ronin2048.game",
+  "appName": "Ronin 2048",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#05050d",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#05050d",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#05050d"
+    }
+  }
+}
