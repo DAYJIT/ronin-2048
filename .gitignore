@@ -1,0 +1,19 @@
+# Secrets & keystores (never commit)
+*.jks
+*.keystore
+keystore.properties
+local.properties
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies & build artifacts
+node_modules/
+android/
+dist/
+*.aab
+*.apk
+*.zip
