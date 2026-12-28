@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en" data-stance="crimson">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff2e55" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Ronin 2048 — A neon samurai 2048 puzzle game with a live background katana duel, procedural Japanese electronic soundtrack, power-ups, daily challenges, and leaderboards." />
+  <title>RONIN // 2048 — Shadow of the Neon Moon</title>
+  <link rel="icon" type="image/png" href="./icons/favicon.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+
+  <!-- Optional Portal SDKs — uncomment ONLY the one for your target upload: -->
+  <!-- CrazyGames SDK v3: <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script> -->
+  <!-- Poki SDK v2:       <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script> -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Serif+JP:wght@500;700;900&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="view-menu">
+  <!-- Layered Atmospheric Backdrop -->
+  <div class="scene" aria-hidden="true">
+    <div class="sky-gradient"></div>
+    <div class="sky-glow"></div>
+    <div class="sun-moon-wrap" id="moon-wrap">
+      <div class="moon-halo" id="moon-halo"></div>
+      <div class="moon-core">
+        <div class="moon-grain"></div>
+        <div class="moon-band"></div>
+      </div>
+    </div>
+
+    <!-- Sumi-e Mountain & Torii Gate SVG Silhouette -->
+    <svg class="landscape-svg" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--mtn-far-top)" />
+          <stop offset="100%" stop-color="var(--mtn-far-bot)" />
+        </linearGradient>
+        <linearGradient id="mtnMid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--mtn-mid-top)" />
+          <stop offset="100%" stop-color="var(--mtn-mid-bot)" />
+        </linearGradient>
+        <linearGradient id="mtnNear" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--mtn-near-top)" />
+          <stop offset="100%" stop-color="var(--mtn-near-bot)" />
+        </linearGradient>
+        <linearGradient id="mistGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--accent-glow)" stop-opacity="0" />
+          <stop offset="55%" stop-color="var(--accent-glow)" stop-opacity="0.16" />
+          <stop offset="100%" stop-color="var(--bg-deep)" stop-opacity="0.88" />
+        </linearGradient>
+        <filter id="toriiGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="4" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+
+      <path fill="url(#mtnFar)" d="M0,360 L120,275 L230,320 L370,220 L515,305 L665,245 L805,295 L960,195 L1120,285 L1270,235 L1440,315 L1440,520 L0,520 Z" />
+      <path fill="url(#mtnMid)" d="M0,400 L165,315 L310,365 L455,285 L620,370 L785,310 L930,355 L1085,260 L1235,340 L1375,295 L1440,335 L1440,520 L0,520 Z" />
+
+      <g class="torii-silhouette" transform="translate(1165, 212) scale(0.9)" filter="url(#toriiGlow)">
+        <path d="M-8,-6 Q56,-20 120,-6 L116,4 Q56,-7 -4,4 Z" fill="var(--bg-deep)" stroke="var(--torii-neon)" stroke-width="2" />
+        <rect x="6" y="16" width="100" height="7" rx="1.5" fill="var(--bg-deep)" stroke="var(--torii-neon)" stroke-width="1.6" />
+        <rect x="50" y="1" width="12" height="16" rx="1" fill="var(--torii-neon)" opacity="0.85" />
+        <path d="M22,6 L17,84 L28,84 L31,6 Z" fill="var(--bg-deep)" stroke="var(--torii-neon)" stroke-width="1.6" />
+        <path d="M81,6 L84,84 L95,84 L90,6 Z" fill="var(--bg-deep)" stroke="var(--torii-neon)" stroke-width="1.6" />
+        <rect x="13" y="76" width="18" height="10" rx="1" fill="var(--bg-deep)" />
+        <rect x="81" y="76" width="18" height="10" rx="1" fill="var(--bg-deep)" />
+      </g>
+
+      <g class="pagoda-silhouette" transform="translate(150, 224) scale(0.72)">
+        <line x1="40" y1="-22" x2="40" y2="8" stroke="var(--accent-secondary)" stroke-width="2.2" />
+        <path d="M18,12 L40,4 L62,12 L56,17 L24,17 Z" fill="var(--bg-deep)" stroke="var(--accent-secondary)" stroke-width="1.1" />
+        <rect x="27" y="17" width="26" height="12" fill="var(--bg-deep)" />
+        <path d="M10,33 L40,24 L70,33 L62,39 L18,39 Z" fill="var(--bg-deep)" stroke="var(--accent-secondary)" stroke-width="1.1" />
+        <rect x="22" y="39" width="36" height="14" fill="var(--bg-deep)" />
+        <path d="M2,58 L40,47 L78,58 L68,65 L12,65 Z" fill="var(--bg-deep)" stroke="var(--accent-secondary)" stroke-width="1.1" />
+        <rect x="18" y="65" width="44" height="22" fill="var(--bg-deep)" />
+        <rect x="37" y="21" width="6" height="5" fill="var(--gold)" opacity="0.85" />
+        <rect x="36" y="44" width="8" height="6" fill="var(--gold)" opacity="0.75" />
+        <rect x="35" y="70" width="10" height="8" fill="var(--torii-neon)" opacity="0.7" />
+      </g>
+
+      <g class="bamboo-edges" opacity="0.55">
+        <path d="M36,520 Q48,370 30,190" stroke="var(--bg-deep)" stroke-width="7" fill="none" />
+        <path d="M74,520 Q62,390 88,240" stroke="var(--bg-deep)" stroke-width="5" fill="none" />
+        <path d="M1395,520 Q1380,360 1412,180" stroke="var(--bg-deep)" stroke-width="7" fill="none" />
+        <path d="M1352,520 Q1365,410 1338,265" stroke="var(--bg-deep)" stroke-width="5" fill="none" />
+      </g>
+
+      <rect x="0" y="280" width="1440" height="240" fill="url(#mistGrad)" />
+      <path fill="url(#mtnNear)" d="M0,455 Q240,395 490,445 T1010,430 T1440,410 L1440,520 L0,520 Z" />
+      <path d="M0,455 Q240,395 490,445 T1010,430 T1440,410" fill="none" stroke="var(--accent-primary)" stroke-width="1.4" opacity="0.35" />
+    </svg>
+
+    <canvas id="duel-canvas"></canvas>
+    <canvas id="bg-canvas"></canvas>
+    <div class="vignette"></div>
+    <div class="scanlines"></div>
+  </div>
+
+  <!-- Vertical Kanji Side Seals (Original Ronin Lore) -->
+  <div class="side-seal side-seal-left" aria-hidden="true">
+    <span>浪</span><span>人</span><span>伝</span><span>説</span>
+  </div>
+  <div class="side-seal side-seal-right" aria-hidden="true">
+    <span>風</span><span>林</span><span>火</span><span>山</span>
+  </div>
+
+  <!-- Toast Banner -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- =========================================================
+       STARTING INTERFACE / TITLE DOJO SCREEN
+       ========================================================= -->
+  <section class="start-screen" id="start-screen" aria-label="Ronin 2048 Title Menu">
+    <div class="start-top">
+      <div class="start-crest" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3" opacity="0.7" />
+          <circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <path d="M12 36 Q32 14 52 36 L44 38 Q32 24 20 38 Z" fill="currentColor" />
+          <line x1="18" y1="48" x2="46" y2="20" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="start-kicker">
+        <span class="kanji-inline">浪人</span>
+        <span>SHADOW OF THE NEON MOON</span>
+        <span class="kanji-inline">伝説</span>
+      </div>
+      <h1 class="start-title">
+        <span class="st-main">RONIN</span>
+        <span class="st-accent">2048</span>
+      </h1>
+      <div class="start-meta-row">
+        <span class="start-chip">LEGEND <strong id="start-best">0</strong></span>
+        <span class="start-chip">STREAK <strong id="start-streak">0🔥</strong></span>
+        <button class="start-chip start-audio-chip" id="start-sound-btn" title="Ignite & toggle soundtrack">
+          <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="start-audio-label">BLADE RAVE · TAP TO IGNITE</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="start-stage-spacer" aria-hidden="true">
+      <span class="duel-caption">LIVE DUEL · RONIN VS CRIMSON BLADE</span>
+    </div>
+
+    <div class="start-dock">
+      <div class="start-primary-row">
+        <button class="menu-cta menu-cta-primary" id="start-continue-btn" hidden>
+          <span class="cta-jp">続</span>
+          <span>CONTINUE</span>
+          <small id="start-continue-meta">0 PTS</small>
+        </button>
+        <button class="menu-cta menu-cta-primary" id="start-new-btn">
+          <span class="cta-jp">戦</span>
+          <span>NEW GAME</span>
+        </button>
+        <button class="menu-cta menu-cta-daily" id="start-daily-btn">
+          <span class="cta-jp">日</span>
+          <span>DAILY DUEL</span>
+          <small id="start-daily-badge">TODAY</small>
+        </button>
+      </div>
+
+      <div class="start-nav-grid">
+        <button class="menu-nav-btn" id="start-records-btn">
+          <span class="nav-jp">録</span>
+          <span>RECORDS</span>
+        </button>
+        <button class="menu-nav-btn" id="start-ranking-btn">
+          <span class="nav-jp">位</span>
+          <span>RANKING</span>
+        </button>
+        <button class="menu-nav-btn" id="start-settings-btn">
+          <span class="nav-jp">調</span>
+          <span>SETTINGS</span>
+        </button>
+        <button class="menu-nav-btn" id="start-options-btn">
+          <span class="nav-jp">術</span>
+          <span>OPTIONS</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MAIN GAMEPLAY SHELL
+       ========================================================= -->
+  <main class="app" id="game-app" hidden>
+    <header class="hud-header">
+      <div class="brand">
+        <button class="brand-crest brand-home-btn" id="home-btn" title="Return to Title Menu (Esc)" aria-label="Return to title menu">
+          <svg viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3" opacity="0.7" />
+            <circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <path d="M12 36 Q32 14 52 36 L44 38 Q32 24 20 38 Z" fill="currentColor" />
+            <line x1="18" y1="48" x2="46" y2="20" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="brand-text">
+          <div class="brand-kicker">
+            <span class="kanji-inline">浪人</span>
+            <span id="mode-indicator">CLASSIC // 4×4</span>
+          </div>
+          <h2 class="brand-title">
+            <span class="title-main">RONIN</span>
+            <span class="title-accent">2048</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="score-cluster">
+        <div class="score-box">
+          <span class="score-label">HONOR</span>
+          <span class="score-value" id="score">0</span>
+          <span class="score-delta" id="score-delta" aria-hidden="true"></span>
+        </div>
+        <div class="score-box best-box">
+          <span class="score-label" id="best-label">LEGEND</span>
+          <span class="score-value" id="best-score">0</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="control-bar" aria-label="Game controls">
+      <div class="action-group">
+        <button class="hud-btn" id="menu-btn" title="Return to Start Menu (Esc)">
+          <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          <span>MENU</span>
+        </button>
+        <button class="hud-btn" id="records-btn" title="Top Runs & Records"><span>RECORDS</span></button>
+        <button class="hud-btn" id="ranking-btn" title="Samurai Rank Ladder"><span>RANKING</span></button>
+        <button class="hud-btn" id="settings-btn" title="Audio, Duel & FX Settings"><span>SETTINGS</span></button>
+      </div>
+
+      <div class="action-group">
+        <button class="hud-btn" id="undo-btn" title="Undo last move (Z)" disabled>
+          <span>UNDO</span>
+          <span class="badge" id="undo-count">0</span>
+        </button>
+        <button class="hud-btn hud-icon-btn" id="music-btn" title="Toggle Music (B)" aria-pressed="true" aria-label="Toggle music">
+          <span class="eq-bars eq-small" id="hud-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>BGM</span>
+        </button>
+        <button class="hud-btn hud-icon-btn" id="sound-btn" title="Toggle SFX (M)" aria-pressed="true" aria-label="Toggle sound effects">
+          <svg id="sound-icon-on" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+          <svg id="sound-icon-off" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" hidden><path fill="currentColor" d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3z"/></svg>
+        </button>
+        <button class="hud-btn hud-btn-primary" id="new-game-btn" title="Start a new game (R)"><span>NEW</span></button>
+      </div>
+    </section>
+
+    <section class="status-strip" aria-label="Session stats">
+      <div class="stat-pill">
+        <span class="stat-k">RANK</span>
+        <span class="stat-v" id="highest-rank">RONIN</span>
+      </div>
+      <div class="progress-wrap" title="Progress toward 2048 — PHANTOM">
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width: 10%"></div>
+        </div>
+        <span class="progress-pct" id="progress-label">2 / 2048</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-k">MOVES</span>
+        <span class="stat-v" id="move-count">0</span>
+      </div>
+      <div class="stat-pill combo-pill" id="combo-pill" aria-live="polite">
+        <span class="stat-k">CHAIN</span>
+        <span class="stat-v" id="combo-value">—</span>
+      </div>
+    </section>
+
+    <!-- Game Board -->
+    <section class="board-stage">
+      <div class="board-frame" id="board-frame">
+        <span class="corner corner-tl" aria-hidden="true"></span>
+        <span class="corner corner-tr" aria-hidden="true"></span>
+        <span class="corner corner-bl" aria-hidden="true"></span>
+        <span class="corner corner-br" aria-hidden="true"></span>
+        <div class="frame-top-ornament" aria-hidden="true">
+          <span class="ornament-line"></span>
+          <span class="ornament-diamond"><span class="ornament-glyph">鬼</span></span>
+          <span class="ornament-line"></span>
+        </div>
+
+        <div class="board" id="board" role="application" aria-label="2048 game grid. Use arrow keys, WASD, or swipe to move tiles.">
+          <div class="grid-cells" aria-hidden="true">
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+          </div>
+
+          <div class="tile-layer" id="tile-layer"></div>
+          <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+          <div class="board-overlay" id="board-overlay" hidden>
+            <div class="overlay-card">
+              <div class="overlay-kanji" id="overlay-kanji">鬼</div>
+              <h2 class="overlay-title" id="overlay-title">PHANTOM AWAKENS</h2>
+              <p class="overlay-sub" id="overlay-sub">
+                You forged the mythical 2048 seal beneath the neon moon.
+              </p>
+              <div class="overlay-stats">
+                <div class="o-stat"><span>HONOR</span><strong id="overlay-score">0</strong></div>
+                <div class="o-stat"><span>PEAK</span><strong id="overlay-max">2048</strong></div>
+                <div class="o-stat"><span>MOVES</span><strong id="overlay-moves">0</strong></div>
+              </div>
+              <div class="overlay-actions">
+                <button class="hud-btn hud-btn-primary" id="overlay-continue-btn" hidden>CONTINUE PATH</button>
+                <button class="hud-btn hud-btn-gold" id="overlay-revive-btn" hidden>⚡ SECOND WIND</button>
+                <button class="hud-btn" id="overlay-undo-btn" hidden>REWIND</button>
+                <button class="hud-btn" id="overlay-share-btn">SHARE CARD</button>
+                <button class="hud-btn hud-btn-primary" id="overlay-restart-btn">FORGE AGAIN</button>
+                <button class="hud-btn" id="overlay-menu-btn">MENU</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Power-Up & Share Dock (Monetization Rewarded-Ad Hooks!) -->
+    <section class="powerup-bar" aria-label="Power-ups and share">
+      <button class="pwr-btn" id="pwr-slice-btn" title="Katana Slice: destroy any tile (1 free per game)">
+        <span class="pwr-icon">⚔</span>
+        <span class="pwr-name">SLICE</span>
+        <span class="pwr-badge" id="pwr-slice-badge">1</span>
+      </button>
+      <button class="pwr-btn" id="pwr-ascend-btn" title="Ascend: double a tile up to 512 (1 free per game)">
+        <span class="pwr-icon">▲</span>
+        <span class="pwr-name">ASCEND</span>
+        <span class="pwr-badge" id="pwr-ascend-badge">1</span>
+      </button>
+      <button class="pwr-btn pwr-share-btn" id="pwr-share-btn" title="Download or share your Neon Score Card">
+        <span class="pwr-icon">★</span>
+        <span class="pwr-name">SHARE</span>
+      </button>
+    </section>
+
+    <div class="targeting-banner" id="targeting-banner" hidden>
+      <span id="targeting-text">SELECT A TILE TO SLICE</span>
+      <button class="hud-btn" id="targeting-cancel-btn">CANCEL</button>
+    </div>
+
+    <footer class="hud-footer">
+      <div class="key-hints">
+        <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> / <kbd>WASD</kbd> Strike</span>
+        <span class="sep">•</span>
+        <span><kbd>Z</kbd> Undo</span>
+        <span class="sep">•</span>
+        <span><kbd>B</kbd> Music</span>
+        <span class="sep">•</span>
+        <span><kbd>M</kbd> SFX</span>
+        <span class="sep">•</span>
+        <span><kbd>Esc</kbd> Menu</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- =========================================================
+       MODALS: RECORDS, RANKING, SETTINGS, OPTIONS
+       ========================================================= -->
+  <div class="modal-backdrop" id="records-modal" hidden role="dialog" aria-modal="true" aria-labelledby="records-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">HALL OF LEGENDS</span>
+          <h2 id="records-title">RECORDS &amp; CHRONICLES</h2>
+        </div>
+        <button class="modal-close" data-close="records-modal" aria-label="Close records">✕</button>
+      </div>
+
+      <div class="stats-summary-grid">
+        <div class="sum-card"><span>BEST HONOR</span><strong id="rec-best">0</strong></div>
+        <div class="sum-card"><span>PEAK SEAL</span><strong id="rec-peak">—</strong></div>
+        <div class="sum-card"><span>DAILY BEST</span><strong id="rec-daily">0</strong></div>
+        <div class="sum-card"><span>WINS / DUELS</span><strong id="rec-wins">0 / 0</strong></div>
+      </div>
+
+      <div class="leaderboard-wrap">
+        <table class="leaderboard-table">
+          <thead>
+            <tr><th>#</th><th>HONOR</th><th>PEAK</th><th>MOVES</th><th>MODE</th><th>DATE</th></tr>
+          </thead>
+          <tbody id="records-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="ranking-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ranking-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">WAY OF THE RONIN</span>
+          <h2 id="ranking-title">SAMURAI RANKING</h2>
+        </div>
+        <button class="modal-close" data-close="ranking-modal" aria-label="Close ranking">✕</button>
+      </div>
+
+      <div class="mastery-banner">
+        <div class="mastery-info">
+          <span class="mastery-label">CURRENT TITLE</span>
+          <strong class="mastery-title" id="mastery-title">WANDERING RONIN</strong>
+        </div>
+        <div class="mastery-meter">
+          <div class="progress-track"><div class="progress-fill" id="mastery-fill" style="width: 8%"></div></div>
+          <span id="mastery-count">1 / 12 UNLOCKED</span>
+        </div>
+      </div>
+
+      <div class="rank-grid" id="rank-grid"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settings-modal" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">DOJO CONFIGURATION</span>
+          <h2 id="settings-title">SETTINGS</h2>
+        </div>
+        <button class="modal-close" data-close="settings-modal" aria-label="Close settings">✕</button>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting-block">
+          <label class="setting-label">SOUNDTRACK</label>
+          <div class="seg-group" id="music-track-group">
+            <button class="seg-btn" data-track="rave">BLADE RAVE</button>
+            <button class="seg-btn" data-track="duel">MIDNIGHT DUEL</button>
+            <button class="seg-btn" data-track="zen">SILENT WIND</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <span class="setting-title">Background Music</span>
+            <span class="setting-desc">Procedural shamisen, taiko &amp; bass</span>
+          </div>
+          <button class="toggle-btn" id="set-music-toggle" aria-pressed="true">ON</button>
+        </div>
+
+        <div class="setting-slider-row">
+          <span>Music Volume</span>
+          <input type="range" id="set-music-vol" min="0" max="100" value="42" />
+          <strong id="set-music-vol-val">42%</strong>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <span class="setting-title">Game SFX</span>
+            <span class="setting-desc">Koto merges, slides &amp; taiko drums</span>
+          </div>
+          <button class="toggle-btn" id="set-sfx-toggle" aria-pressed="true">ON</button>
+        </div>
+
+        <div class="setting-slider-row">
+          <span>SFX Volume</span>
+          <input type="range" id="set-sfx-vol" min="0" max="100" value="65" />
+          <strong id="set-sfx-vol-val">65%</strong>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <span class="setting-title">Live Samurai Duel</span>
+            <span class="setting-desc">Two fighting samurais in background</span>
+          </div>
+          <button class="toggle-btn" id="set-duel-toggle" aria-pressed="true">ON</button>
+        </div>
+
+        <div class="setting-block">
+          <label class="setting-label">DUEL INTENSITY</label>
+          <div class="seg-group" id="duel-intensity-group">
+            <button class="seg-btn" data-intensity="normal">BALANCED</button>
+            <button class="seg-btn" data-intensity="intense">FRENZY</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <span class="setting-title">Duel Clash Audio</span>
+            <span class="setting-desc">Metallic katana parry rings</span>
+          </div>
+          <button class="toggle-btn" id="set-duel-sfx-toggle" aria-pressed="true">ON</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <span class="setting-title">Impact Shake &amp; Sparks</span>
+            <span class="setting-desc">Board recoil &amp; spark bursts on merge</span>
+          </div>
+          <button class="toggle-btn" id="set-fx-toggle" aria-pressed="true">ON</button>
+        </div>
+
+        <div class="setting-meta-footer">
+          <span id="platform-env-label">Platform: Standalone Web / PWA</span>
+          <a href="./privacy.html" target="_blank" rel="noopener">Privacy Policy</a>
+        </div>
+
+        <div class="setting-danger-row">
+          <button class="hud-btn danger-btn" id="reset-data-btn">RESET ALL RECORDS &amp; SAVE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="options-modal" hidden role="dialog" aria-modal="true" aria-labelledby="options-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">STANCE &amp; RULES</span>
+          <h2 id="options-title">OPTIONS</h2>
+        </div>
+        <button class="modal-close" data-close="options-modal" aria-label="Close options">✕</button>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting-block">
+          <label class="setting-label">NEON STANCE PALETTE</label>
+          <div class="stance-cards">
+            <button class="stance-card active" data-stance="crimson">
+              <span class="stance-dot dot-crimson"></span>
+              <strong>MOON</strong>
+              <small>Crimson &amp; Gold</small>
+            </button>
+            <button class="stance-card" data-stance="wind">
+              <span class="stance-dot dot-wind"></span>
+              <strong>WIND</strong>
+              <small>Cyan &amp; Jade</small>
+            </button>
+            <button class="stance-card" data-stance="sakura">
+              <span class="stance-dot dot-sakura"></span>
+              <strong>SAKURA</strong>
+              <small>Magenta &amp; Violet</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-block">
+          <label class="setting-label">SPAWN MODE (NEW GAMES)</label>
+          <div class="seg-group" id="spawn-mode-group">
+            <button class="seg-btn" data-mode="classic">CLASSIC (90/10)</button>
+            <button class="seg-btn" data-mode="ronin">RONIN BLITZ (75/25)</button>
+          </div>
+          <p class="setting-hint">Ronin Blitz spawns 4-tiles more often for faster high-tier clashes.</p>
+        </div>
+
+        <div class="setting-block">
+          <label class="setting-label">CONTROLS</label>
+          <div class="modal-footer-tips">
+            <div><kbd>Arrows</kbd> / <kbd>WASD</kbd> — Slide tiles</div>
+            <div><kbd>Z</kbd> / <kbd>Backspace</kbd> — Undo (12 max)</div>
+            <div><kbd>B</kbd> — Toggle BGM</div>
+            <div><kbd>M</kbd> — Toggle SFX</div>
+            <div><kbd>R</kbd> — New Game</div>
+            <div><kbd>Esc</kbd> — Menu / Cancel</div>
+          </div>
+        </div>
+
+        <div class="options-cta-row">
+          <button class="hud-btn hud-btn-primary" id="options-play-btn">ENTER DUEL</button>
+          <button class="hud-btn" id="options-to-settings-btn">AUDIO &amp; DUEL SETTINGS</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (Classic order for zero-build file://, Portal & Capacitor compatibility) -->
+  <script src="platform.js"></script>
+  <script src="audio.js"></script>
+  <script src="duel.js"></script>
+  <script src="particles.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
